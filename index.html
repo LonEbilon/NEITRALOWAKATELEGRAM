@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WAKA — Каталог одноразок (русская версия)</title>
+  <meta name="description" content="Каталог одноразовых WAKA: реальные модели и реальные вкусы. Красивый дизайн, фильтры, кнопка покупки в Telegram @neitralo." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#071026; --card:#0f1724; --accent:#7c5cff; --accent2:#33ffd1; --txt:#e6eef8; --muted:#98a4b8; --glass:rgba(255,255,255,.04); --radius:14px }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#071026,#0b1730);color:var(--txt);min-height:100vh}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:center;gap:12px;padding:12px 0}
+    .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 30px rgba(124,92,255,.18)}
+    h1{font-size:24px;margin:6px 0}
+    p.lead{color:var(--muted);margin:0 0 14px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    input,select{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:var(--glass);color:var(--txt);min-width:160px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(2,6,23,.6);overflow:hidden}
+    .card .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{background:rgba(255,255,255,.04);padding:6px 8px;border-radius:999px;font-weight:700;font-size:12px;color:var(--txt);border:1px solid rgba(255,255,255,.06)}
+    .title{font-weight:800;margin:6px 0}
+    .flavors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .flavor{background:rgba(255,255,255,.03);padding:6px 8px;border-radius:8px;font-size:13px;color:var(--txt);border:1px solid rgba(255,255,255,.05)}
+    .actions{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+    .btn{padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:800}
+    .btn.tg{background:linear-gradient(135deg,#5eead4,#a7f3d0);color:#071026;text-decoration:none}
+    .btn.copy{background:rgba(255,255,255,.04);color:var(--txt);border:1px solid rgba(255,255,255,.06)}
+    footer{color:var(--muted);text-align:center;padding:26px 0}
+    .age{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.8);z-index:60}
+    .modal{background:linear-gradient(180deg,#0b1424,#071028);padding:20px;border-radius:12px;border:1px solid rgba(255,255,255,.06);max-width:420px;text-align:center}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0a1220;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.06);opacity:0;transition:all .25s}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"></div>
+      <div>
+        <h1>WAKA — Каталог одноразовых</h1>
+        <p class="lead">Реальные модели WAKA и реальные вкусы — всё на русском. Быстрая покупка через Telegram: <strong>@neitralo</strong></p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="q" placeholder="Поиск: модель или вкус (например — арбуз, манго)" />
+      <select id="puffs">
+        <option value="">Пыхи — все</option>
+        <option value="<=1000">до 1000</option>
+        <option value="1001-3000">1001–3000</option>
+        <option value="3001-8000">3001–8000</option>
+        <option value="8001-15000">8001–15000</option>
+        <option value=">15000">больше 15000</option>
+      </select>
+      <select id="nic">
+        <option value="">Никотин — любой</option>
+        <option value="2%">2%</option>
+        <option value="3%">3%</option>
+        <option value="5%">5%</option>
+        <option value="18mg">18mg</option>
+        <option value="20mg">20mg</option>
+      </select>
+      <button class="btn copy" id="copyTag" data-copy="@neitralo">Скопировать тег @neitralo</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      <div>18+ Только для совершеннолетних. Информация представлена в ознакомительных целях.</div>
+      <div>Telegram: <strong>@neitralo</strong></div>
+    </footer>
+  </div>
+
+  <div class="age" id="age">
+    <div class="modal">
+      <h3>Вам уже исполнилось 18 лет?</h3>
+      <p>На сайте информация о никотинсодержащей продукции. Подтвердите возраст.</p>
+      <div style="margin-top:12px">
+        <button class="btn" id="ageYes" style="margin-right:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071026">Да, мне 18+</button>
+        <button class="btn" id="ageNo" style="background:rgba(255,255,255,.04)">Нет</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    // Список моделей и реальных вкусов (источники: официальный сайт WAKA и дилеры). Переводы вкусов на русский.
+    const MODELS = [
+      {
+        name: "WAKA Smash 6000",
+        puffs: 6000,
+        nicotine: ["5%"],
+        price: "по запросу",
+        flavors: ["Арбуз Лёд","Алоэ Виноград","Яблоко","Банан Кокос","Ежевика","Вишня Лайм","Свежая Мята","Личи Апельсин","Манго Дыня","Ананас Банан Дыня","Клубника Виноград","Клубника Манго"],
+        tags: ["mesh","USB‑C","12 мл"],
+        source: "официальный каталог WAKA"
+      },
+      {
+        name: "WAKA soPro PA7000",
+        puffs: 7000,
+        nicotine: ["5%"],
+        price: "по запросу",
+        flavors: ["Арбуз Лёд","Черника Малина","Малина Арбуз","Клубника Виноград","Клубника Взрыв","Ежевика","Манго Персик","Мятный Лимон","Фруктовая Радуга","Личи Взрыв"],
+        tags: ["USB‑C","14 мл"],
+        source: "торговые каталоги"
+      },
+      {
+        name: "WAKA soPro PA10000",
+        puffs: 10000,
+        nicotine: ["5%","20mg (CA)"],
+        price: "по запросу",
+        flavors: ["Арбуз Лёд","Клубника Киви","Черника Малина","Малина Арбуз","Клубника Банан","Арбуз Киви","Персиковый лёд"],
+        tags: ["USB‑C","18 мл","индикатор уровня"],
+        source: "официальный каталог WAKA / дилеры"
+      },
+      {
+        name: "WAKA soPro 20000",
+        puffs: 20000,
+        nicotine: ["2%"],
+        price: "по запросу",
+        flavors: ["Минеральная вода","Капучино","Черника Вишня Клюква","Сакура Виноград","Тройная Ягода","Ежевика Черника Малина","Клубника Виноград","Энергетик Черная Смородина","Малиновая Кола"],
+        tags: ["долгоиграющий","DualMesh","850 мАч"],
+        source: "каталоги WAKA Canada / CIS"
+      },
+      {
+        name: "WAKA Solo 1800",
+        puffs: 1800,
+        nicotine: ["20mg","18mg"],
+        price: "по запросу",
+        flavors: ["Ананас","Вишня","Свежая Мята","Клубника Лёд","Манго Апельсин","Черника Мечта","Клубника Банан","Клубника Манго","Банан Лёд","Йогурт Сливочный"],
+        tags: ["компакт","одноразка"],
+        source: "магазины и каталоги"
+      },
+      {
+        name: "WAKA Solo 3000 (Solo 2)",
+        puffs: 3000,
+        nicotine: ["18mg"],
+        price: "по запросу",
+        flavors: ["Черника","Виноград","Мята","Смешанные Ягоды","Клубника","Табак","Тройное Манго","Капучино","Кокосовая Вода","Розовый Лимонад","Киви Пассн Гуава"],
+        tags: ["яркие вкусы","18mg"],
+        source: "дилеры"
+      },
+      {
+        name: "WAKA 15000 (15K)",
+        puffs: 15000,
+        nicotine: ["2%"],
+        price: "по запросу",
+        flavors: ["Мята Лёд","Манго Лёд","Вишня Лёд","Клубника Киви","Черника Кислая Малина","Арбуз Лёд","Алоэ Виноград Лёд","Манго Смузи","Киви Пассн Гуава","Персик Лёд","Смешанные Ягоды","Зелёное Яблоко Лёд","Капучино"],
+        tags: ["долгоиграющий"],
+        source: "канадские каталоги"
+      },
+      {
+        name: "WAKA Heavy Hitter 30000",
+        puffs: 30000,
+        nicotine: ["2% (федеральные варианты)"],
+        price: "по запросу",
+        flavors: ["Майами Мятный лёд","Белый Виноград Лёд","Зелёное Яблоко","Кислое Яблоко","Манго Лимонад","Персик","Тропический Микс"],
+        tags: ["Heavy Hitter","DualMesh","очень много пыхов"],
+        source: "торговые площадки"
+      },
+      {
+        name: "WAKA DUO 28000 (двойной картридж)",
+        puffs: 28000,
+        nicotine: ["2%"],
+        price: "по запросу",
+        flavors: ["Двойной манго","Двойная ягода","Клубнично-киви микс","Лимонная свежесть"],
+        tags: ["DUO","две вкусовые секции"],
+        source: "канадские магазины"
+      }
+    ];
+
+    const grid = document.getElementById('grid');
+    const q = document.getElementById('q');
+    const puffs = document.getElementById('puffs');
+    const nic = document.getElementById('nic');
+    const toast = document.getElementById('toast');
+    const copyTagBtn = document.getElementById('copyTag');
+
+    function createCard(m){
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `
+        <div class="head">
+          <div>
+            <div class="chips"><span class="chip">${m.name}</span><span class="chip">${m.puffs.toLocaleString()} пыхов</span></div>
+          </div>
+          <div class="chips">${m.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+        </div>
+        <div class="title">${m.name}</div>
+        <div class="flavors">${m.flavors.map(f=>`<span class="flavor" title="${f}">${f}</span>`).join('')}</div>
+        <div class="actions">
+          <a class="btn tg" href="https://t.me/neitralo?text=${encodeURIComponent('Привет! Хочу '+ m.name)}" target="_blank" rel="noopener">Купить в Telegram</a>
+          <button class="btn copy" data-copy="@neitralo">Скопировать тег</button>
+        </div>
+      `;
+      return el;
+    }
+
+    function render(){
+      grid.innerHTML = '';
+      const txt = q.value.trim().toLowerCase();
+      const puffRule = puffs.value;
+      const nicRule = nic.value;
+
+      MODELS.filter(m=>{
+        const matchTxt = !txt || m.name.toLowerCase().includes(txt) || m.flavors.some(f=>f.toLowerCase().includes(txt));
+        const matchPuffs = !puffRule || (
+          puffRule === '<=1000' && m.puffs <= 1000 ||
+          puffRule === '1001-3000' && m.puffs >=1001 && m.puffs<=3000 ||
+          puffRule === '3001-8000' && m.puffs>=3001 && m.puffs<=8000 ||
+          puffRule === '8001-15000' && m.puffs>=8001 && m.puffs<=15000 ||
+          puffRule === '>15000' && m.puffs>15000
+        );
+        const matchNic = !nicRule || m.nicotine.some(n=>n.includes(nicRule));
+        return matchTxt && matchPuffs && matchNic;
+      }).forEach(m=> grid.appendChild(createCard(m)));
+
+      // copy button handlers
+      document.querySelectorAll('.copy').forEach(b=> b.onclick = async ()=>{
+        try{ await navigator.clipboard.writeText(b.dataset.copy); showToast('Скопировано: ' + b.dataset.copy); confetti(b) }catch{ showToast('Не удалось скопировать') }
+      });
+    }
+
+    // small confetti
+    function confetti(el){
+      const rect = el.getBoundingClientRect();
+      for(let i=0;i<12;i++){
+        const p = document.createElement('span');
+        p.style.position='fixed'; p.style.left = (rect.left+rect.width/2)+'px'; p.style.top = (rect.top+rect.height/2)+'px';
+        p.style.width='6px'; p.style.height='6px'; p.style.borderRadius='2px';
+        p.style.background = ['#7c5cff','#33ffd1','#a1ffdd','#b084ff'][i%4]; p.style.zIndex=80;
+        document.body.appendChild(p);
+        const dx = (Math.random()*2-1)*120; const dy = -50 - Math.random()*120; const rot = Math.random()*360;
+        p.animate([{transform:'translate(0,0) rotate(0deg)', opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity:0}],{duration:700+Math.random()*300}).onfinish = ()=> p.remove();
+      }
+    }
+
+    function showToast(t){
+      toast.textContent = t; toast.classList.add('show'); setTimeout(()=> toast.classList.remove('show'),1200);
+    }
+
+    // age gate
+    const age = document.getElementById('age');
+    const ageYes = document.getElementById('ageYes');
+    const ageNo = document.getElementById('ageNo');
+    ageYes.addEventListener('click', ()=>{ try{ localStorage.setItem('age18','yes') }catch{}; age.style.display='none' });
+    ageNo.addEventListener('click', ()=>{ alert('Доступ запрещён'); window.location.href='https://www.google.com' });
+    try{ if(localStorage.getItem('age18')==='yes') age.style.display='none' }catch{}
+
+    // copy tag quick
+    copyTagBtn.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(copyTagBtn.dataset.copy); showToast('Скопировано: ' + copyTagBtn.dataset.copy) }catch{ showToast('Не удалось скопировать') } });
+
+    q.addEventListener('input', render);
+    puffs.addEventListener('change', render);
+    nic.addEventListener('change', render);
+
+    render();
+  </script>
+</body>
+</html>
